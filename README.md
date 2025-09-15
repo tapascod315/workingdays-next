@@ -1,36 +1,85 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 📅 Working Days API (Next.js)
 
-## Getting Started
+API REST con **Next.js + TypeScript** (API Routes) que calcula **fechas hábiles en Colombia**, teniendo en cuenta fines de semana, festivos nacionales y jornada laboral **(08:00–12:00 y 13:00–17:00)**. El cálculo se hace en **America/Bogota** y la respuesta siempre es **UTC ISO 8601 (Z)**.
 
-First, run the development server:
+---
+
+## 🚀 Instalación y uso (Next.js)
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# Clonar el repo (versión Next.js)
+git clone https://github.com/<tu-usuario>/workingdays-next.git
+cd workingdays-next
+
+# Dependencias
+npm install
+
+# Desarrollo
+npm run dev   # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+**Endpoint local:** `http://localhost:3000/api/working-date`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+**Ejemplo de uso:**
+```bash
+curl "http://localhost:3000/api/working-date?days=1&hours=3&date=2025-08-05T20:00:00Z"
+```
+**Respuesta esperada:**
+```json
+{ "date": "2025-08-07T15:00:00Z" }
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## ✅ Casos clave (contrato validado)
 
-To learn more about Next.js, take a look at the following resources:
+- Viernes 5:00 p.m. + 1h → Lunes 9:00 a.m. COL → `2025-08-04T14:00:00Z`  
+- Domingo 6:00 p.m. + 1d → Lunes 5:00 p.m. COL → `2025-08-04T22:00:00Z`  
+- Martes 3:00 p.m. + 1d + 3h → Jueves 10:00 a.m. COL → `2025-08-07T15:00:00Z`  
+- 2025-04-10T15:00:00Z + 5d + 4h (Semana Santa) → `2025-04-21T20:00:00Z`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 🏗️ Estructura del proyecto (Next.js App Router)
 
-## Deploy on Vercel
+```
+src/
+├─ app/
+│  └─ api/
+│     └─ working-date/
+│        └─ route.ts          # Endpoint REST (GET)
+├─ lib/
+│  ├─ businessTime.ts         # Lógica de negocio (días/horas hábiles)
+│  └─ holidays.ts             # Festivos (fetch + caché)
+├─ pages/                      # (vacío o tu app; no requerido para la API)
+├─ styles/ ...                 # (opcional)
+├─ next.config.js
+├─ tsconfig.json               # paths: { "@/*": ["./src/*"] }
+└─ package.json
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+> Si NO creaste el proyecto con `--src-dir`, coloca la ruta en `app/api/working-date/route.ts` y los helpers en `lib/`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+### CI/CD con GitHub Actions
+> Futuro: se puede conectar a Vercel para que cada push a `main` con un pipeline deploy automático con git Actions o entorno de CI/CD.
+
+## 📌 Notas
+
+- **Parámetros** (query):  
+  - `days` (entero positivo, opcional), `hours` (entero positivo, opcional), `date` (ISO UTC con `Z`, opcional).  
+  - Si llegan ambos, se aplica **days → hours**. Si no llega ninguno: **400**.  
+- **Errores** devuelven contrato estricto:
+  ```json
+  { "error": "InvalidParameters", "message": "Detalle" }
+  ```
+  o
+  ```json
+  { "error": "ServiceUnavailable", "message": "Holidays source unavailable" }
+  ```
+- **Luxon** para zona horaria. **America/Bogota** no usa DST, lo que simplifica conversiones.
+
+---
+
+👨‍💻 Proyecto escrito en **TypeScript estricto**, arquitectura simple y mantenible.
