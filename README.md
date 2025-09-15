@@ -8,7 +8,7 @@ API REST con **Next.js + TypeScript** (API Routes) que calcula **fechas hábiles
 
 ```bash
 # Clonar el repo (versión Next.js)
-git clone https://github.com/<tu-usuario>/workingdays-next.git
+git clone https://github.com/tapascod315/workingdays-next.git
 cd workingdays-next
 
 # Dependencias
