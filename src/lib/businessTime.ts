@@ -104,14 +104,14 @@ function addBusinessHours(startLocal: DateTime, hours: number, holidays: Holiday
       const capacity = untilClose.diff(cur, 'minutes').minutes;
       if (remaining <= capacity) return cur.plus({ minutes: remaining });
       remaining -= capacity;
-      let next = nextBusinessDaySameTime(cur, holidays).set({ hour: OPEN.h, minute: OPEN.m });
-      cur = next;
+      const nextLocal = nextBusinessDaySameTime(cur, holidays).set({ hour: OPEN.h, minute: OPEN.m });
+      cur = nextLocal;
       continue;
     }
     if (seg === 'LUNCH') { cur = cur.set({ hour: LUNCH_END.h, minute: LUNCH_END.m }); continue; }
     if (cur.hour >= CLOSE.h) { cur = nextBusinessDaySameTime(cur, holidays).set({ hour: OPEN.h, minute: OPEN.m }); continue; }
     if (cur.hour < OPEN.h) { cur = cur.set({ hour: OPEN.h, minute: OPEN.m }); continue; }
-    if (!isBusinessDay(cur, holidays)) { // por seguridad
+    if (!isBusinessDay(cur, holidays)) { // fallback defensivo
       do { cur = cur.minus({ days: 1 }).set({ hour: CLOSE.h, minute: CLOSE.m, second: 0, millisecond: 0 }); } while (!isBusinessDay(cur, holidays));
     }
   }
